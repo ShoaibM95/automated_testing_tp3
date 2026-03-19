@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Statistics</title>
+  <link rel="stylesheet" href="{% static 'core/core.css' %}">
+</head>
+<body>
+  <div class="card">
+    <h1>Statistics for {{ form.title }}</h1>
+    <p>Responses: {{ response_count }}</p>
+
+    {% for item in question_stats %}
+      <h2>{{ item.question.label }}</h2>
+      <ul>
+        {% for answer in item.answers %}
+          <li>{{ answer.value }}</li>
+        {% empty %}
+          <li>No answers</li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  </div>
+</body>
+</html>

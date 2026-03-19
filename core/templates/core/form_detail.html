@@ -11,47 +11,58 @@
   <div class="form-card">
     <h1>{{ form.title }}</h1>
 
-    <form method="post" novalidate id="main-form">
-      {% csrf_token %}
+    {% if form.is_private and not has_access %}
+      <form method="post">
+        {% csrf_token %}
+        <label for="id_access_email">Email</label>
+        <input type="email" id="id_access_email" name="access_email" />
+        <button type="submit" class="submit-btn">Access form</button>
+      </form>
 
-      {% for question in questions %}
-      <div class="question-block">
-        <label for="question_{{ question.id }}">
-          {{ question.label }}
-          {% if question.is_required %}<span class="required-star" aria-hidden="true">*</span>{% endif %}
-        </label>
+      {% if access_denied %}
+        <p>access denied</p>
+      {% endif %}
+    {% else %}
+      <form method="post" novalidate id="main-form">
+        {% csrf_token %}
 
-        {% if question.question_type == "textarea" %}
-          <textarea
-            id="question_{{ question.id }}"
-            name="question_{{ question.id }}"
-            {% if question.is_required %}data-required="true"{% endif %}
-            aria-describedby="error_{{ question.id }}"
-          >{{ submitted_data|default:'' }}</textarea>
-        {% else %}
-          <input
-            type="{{ question.question_type }}"
-            id="question_{{ question.id }}"
-            name="question_{{ question.id }}"
-            value="{{ submitted_data|default:'' }}"
-            {% if question.is_required %}data-required="true"{% endif %}
-            aria-describedby="error_{{ question.id }}"
-          />
-        {% endif %}
+        {% for question in questions %}
+          <div class="question-block">
+            <label for="question_{{ question.id }}">
+              {{ question.label }}
+              {% if question.is_required %}<span class="required-star" aria-hidden="true">*</span>{% endif %}
+            </label>
 
-        <span
-          class="error-message{% if errors and question.id|stringformat:'s' in errors|stringformat:'s' %} visible{% endif %}"
-          id="error_{{ question.id }}"
-          role="alert"
-          aria-live="polite"
-        >
-          {% if errors %}{{ errors|default_if_none:'' }}{% endif %}Mandatory field
-        </span>
-      </div>
-      {% endfor %}
+            {% if question.question_type == "textarea" %}
+              <textarea
+                id="question_{{ question.id }}"
+                name="question_{{ question.id }}"
+                {% if question.is_required %}data-required="true"{% endif %}
+                aria-describedby="error_{{ question.id }}"
+              >{{ question.submitted_value }}</textarea>
+            {% else %}
+              <input
+                type="{{ question.question_type }}"
+                id="question_{{ question.id }}"
+                name="question_{{ question.id }}"
+                value="{{ question.submitted_value }}"
+                {% if question.is_required %}data-required="true"{% endif %}
+                aria-describedby="error_{{ question.id }}"
+              />
+            {% endif %}
 
-      <button type="submit" class="submit-btn">Submit</button>
-    </form>
+            <span
+              class="error-message{% if question.error_message %} visible{% endif %}"
+              id="error_{{ question.id }}"
+              role="alert"
+              aria-live="polite"
+            >{{ question.error_message }}</span>
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="submit-btn">Submit</button>
+      </form>
+    {% endif %}
   </div>
 
   <script src="{% static 'core/js/validation.js' %}"></script>
